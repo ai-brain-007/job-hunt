@@ -1,6 +1,8 @@
 # Migrate selected jobs, study them, make the CV and cover letter, proofread
 
-Trigger: the owner says "Migrate my selected jobs" (or names one job).
+Trigger: only when the owner types "Migrate my selected jobs" (or names one job) in the chat, after
+they have reviewed the picks by hand. Never start it on your own, as a test, or from a scheduled
+task. If no row is `SELECTED`, say so and stop: never use a `TBC` or other row instead.
 
 ## 1. Find the jobs
 Read `job_bulk!A2:H` and keep rows whose status is exactly `SELECTED` (not TBC). If none: say so and

@@ -26,6 +26,11 @@ injected by the environment, there is no key in this repo and none must ever be 
 
 ## Hard rules
 
+0. **Find-jobs stops after picking.** Never migrate, study, write a CV or cover letter, or prepare
+   an interview on your own, as part of a test, or from a scheduled task. Those start only when the
+   owner types the request in the chat, and only for rows the owner has set to `SELECTED`
+   (migrate) or named (interview prep). The owner reviews the picks by hand first.
+
 1. **Never change a row that already exists in `job_bulk`** when adding jobs: no status change, no
    overwrite. Find-jobs only appends jobs that are not in the sheet yet.
 2. **The owner's status always wins.** Only set a status on rows you added in the same run, or when

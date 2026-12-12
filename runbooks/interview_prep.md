@@ -1,7 +1,7 @@
 # Interview prep
 
-Trigger: "Prep me for the [company] interview", or a `job_apply` row with status
-`Prepare Interview` and an empty AP cell.
+Trigger: only when the owner types "Prep me for the [company] interview" in the chat. Never start
+it on your own, from a status in the sheet, or from a scheduled task.
 
 1. Read `job_apply!A2:H` to find the row R (match the company; ask if two rows match). Read
    `job_apply!G{R}:N{R}` (title, company, links, description), `AF{R}` (CV link) and `AV{R}`

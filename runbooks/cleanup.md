@@ -15,4 +15,7 @@ Nothing is deleted before the archive is confirmed.
    consecutive rows, **from the bottom of the tab upwards** so row numbers above stay valid.
    Never delete row 1. Then `appendDimension` the same number of rows back at the end.
 4. Read `job_bulk!A2:H` again: only kept rows remain, row numbers in column A are consecutive.
-5. Report: rows archived, rows removed, rows kept, name of the archive tab.
+5. **Reset the batch marks.** Set the background of the whole column A of `job_bulk` (below the
+   header) to white: `repeatCell` on column 0 from row index 1, `backgroundColorStyle` red 1,
+   green 1, blue 1, fields `userEnteredFormat.backgroundColorStyle`.
+6. Report: rows archived, rows removed, rows kept, name of the archive tab.

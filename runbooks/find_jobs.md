@@ -35,11 +35,18 @@ new row a status and a one-line reason. Existing rows are never touched.
    `SELECTED - reason` / `TBC - reason` / `NOT SELECTED - reason`.
    Where your decision differs from the status the sheet computed in column C, write your decision
    into C for that row (plain text). Where it is the same, leave C alone.
-9. **Remember.** `python3 scripts/find_jobs.py commit` (only after the writes worked).
+9. **Mark the end of the batch.** Give cell `job_bulk!A{end}` (the last row you added, only that
+   cell) a red background: `update_spreadsheet` `repeatCell`, `backgroundColorStyle` red 1, green 0,
+   blue 0, fields `userEnteredFormat.backgroundColorStyle`. Leave older red marks alone; the
+   clean-up clears them.
+9b. **Remember.** `python3 scripts/find_jobs.py commit` (only after the writes worked).
 10. **Report** one small table: new jobs added; how many SELECTED / TBC / NOT SELECTED; titles and
     companies of the SELECTED and TBC ones; Apify cost of the run. Nothing else.
 
+**Stop here.** The owner reviews the picks by hand. Do not migrate anything.
+
 ## Never
+- Never migrate, study a job or make documents in this runbook, even for a test.
 - Never write to a row at or above `last`. Never re-add an id that is in column F.
 - Never change the status or any cell of a job that was already in the sheet.
 - Never read columns N, O or W of `job_bulk`.
