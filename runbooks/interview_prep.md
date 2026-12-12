@@ -84,5 +84,8 @@ your own, from a status in the sheet, or from any task that runs on a timer.
    (AR) and `ai_interview_data` (AS) must all be filled, AR must be a working folder link, and AS
    must contain the text of AP and the `STAR:` link, and the STAR document must exist in the folder. If one is empty or wrong, redo that step once. The prep is not
    finished while one of the four is missing; if it still fails, say which one and why.
-8. Report: the row, the folder link, the STAR document link, a five-line summary of the prep, a
+7b. **Status.** Only when step 7 passed and the STAR document exists: write `Had Interview` in
+   `job_apply!C{R}` (the owner asked for this; it marks the prep as done). If anything is missing,
+   leave the status as it is.
+8. Report: the row, the new status, the folder link, the STAR document link, a five-line summary of the prep, a
    small table with the four cells and filled / not filled, and the prep notes the owner must check.
