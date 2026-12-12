@@ -31,8 +31,6 @@ injected by the environment, there is no key in this repo and none must ever be 
    an interview on your own, as part of a test, or from a scheduled task. Those start only when the
    owner types the request in the chat, and only for rows the owner has set to `SELECTED`
    (migrate) or named (interview prep). The owner reviews the picks by hand first.
-   One exception: interview prep may also start from the owner's own "Interview prep (webhook)"
-   task, which only runs when the owner calls it with a company name.
 
 1. **Never change a row that already exists in `job_bulk`** when adding jobs: no status change, no
    overwrite. Find-jobs only appends jobs that are not in the sheet yet.
