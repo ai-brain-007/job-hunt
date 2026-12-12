@@ -9,6 +9,8 @@ Nothing is deleted before the archive is confirmed.
    (this freezes statuses and keyword results). Copy that duplicate to the log spreadsheet
    (`log_spreadsheet_id`) with `copy_sheet_to_another_spreadsheet`. Read a few rows of the copy in
    the log spreadsheet to confirm it is there with statuses. Then `deleteSheet` the duplicate.
+   The archive is a copy of the whole tab, so column AB (`ai_reason`) is archived with each job;
+   check that the copy in the log spreadsheet shows it.
    If any of this fails: stop, delete nothing in `job_bulk`, report.
 3. **Remove** from `job_bulk` every row that is `NOT SELECTED`, `OBSELETE` or `MIGRATED TO APPLY`,
    or older than 30 days. **Keep** `SELECTED` and `TBC`. Use `deleteDimension` (ROWS) on runs of
