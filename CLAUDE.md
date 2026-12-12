@@ -22,7 +22,7 @@ Never show code, ids or tool names unless asked.
 | "Learn from my choices" | only step 1b of `runbooks/cleanup.md`, nothing archived or removed |
 
 Tabs of the main sheet: `indeed_url`, `pos_kw`, `neg_kw`, `job_bulk`, `job_apply`, `job_train`,
-`claude_config`. The Indeed scraper (Apify) is reached by `scripts/find_jobs.py`; its key is
+`claude_config`, `my_company` (employers to skip, see find-jobs step 4b). The Indeed scraper (Apify) is reached by `scripts/find_jobs.py`; its key is
 injected by the environment, there is no key in this repo and none must ever be added.
 
 ## Hard rules

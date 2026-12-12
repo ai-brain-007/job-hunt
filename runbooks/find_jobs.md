@@ -18,6 +18,16 @@ new row a status and a one-line reason. Existing rows are never touched.
    fails, stop and report; do not change any setting.
 4. **Pick.** Judge every new job with the `taste_*` rows of `claude_config`: `SELECTED`, `TBC` or
    `NOT SELECTED`, plus a reason of at most 12 words. Judge from what was printed; open nothing else.
+4b. **Companies to skip.** Read `my_company!A1:B60` (company name, work status). A new job is
+   blocked when its company is the same employer as a row whose status is `Current`, or whose
+   status says the owner does not want to work there again (for example
+   `Previously - Don't want to work there again`). A plain `Previously` row is **not** blocked.
+   Compare without caring about capitals, spaces, `Ltd`/`Group`/`UK` endings, or a brand or
+   division of the same employer; if unsure that it is the same employer, do not block.
+   A blocked job is always `NOT SELECTED`. If your pick in step 4 was `SELECTED` or `TBC`, the
+   reason becomes, for `Current`: `currently working there - not applying to another job within
+   the same company`; for the other case: `worked there before - do not want to work there again`.
+   If your pick was already `NOT SELECTED`, keep your own reason.
 5. **Shape.** `python3 scripts/find_jobs.py shape --full <ids you marked SELECTED or TBC>`
    (jobs that are not a match keep only a short extract of their description). It lists the
    `values_NN.json` files in `/tmp/find_jobs` with their row counts.
