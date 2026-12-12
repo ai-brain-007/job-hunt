@@ -38,4 +38,10 @@ your own, from a status in the sheet, or from any task that runs on a timer.
 
    {the text from AP}
    ```
-7. Report: the row, the folder link, and a five-line summary of the prep.
+7. **Check all four cells.** Read back `job_apply!AP{R}:AS{R}` (only these four columns):
+   `ai_activity_value_why_d2d_stars` (AP), `ai_presentation_prompt` (AQ), `ai_presentation_folder`
+   (AR) and `ai_interview_data` (AS) must all be filled, AR must be a working folder link, and AS
+   must contain the text of AP. If one is empty or wrong, redo that step once. The prep is not
+   finished while one of the four is missing; if it still fails, say which one and why.
+8. Report: the row, the folder link, a five-line summary of the prep, and a small table with the
+   four cells and filled / not filled.
