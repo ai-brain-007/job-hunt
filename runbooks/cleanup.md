@@ -7,6 +7,16 @@ Ids and names come from `claude_config`: `job_bulk_sheet_id`, `log_spreadsheet_i
 
 1. **Count.** Read `job_bulk!C2:C` (statuses only). Note the last used row `last` and which rows are
    `SELECTED` or `TBC` (those are kept). If the tab is empty: say so and stop.
+1b. **Learn from the owner's choices** (before anything is archived). Read `job_bulk!AB2:AB{last}`
+   and compare, row by row, your pick (the first words of `ai_reason`: `SELECTED`, `TBC` or
+   `NOT SELECTED`) with the owner's final status in column C (`MIGRATED TO APPLY` counts as
+   `SELECTED`; skip rows with no `ai_reason` and rows that are `OBSELETE`). For each row that does
+   not match, read its title, company and salary (`G`, `H`, `M`; the description only if the
+   title does not explain it) and work out why the owner decided differently. Then adjust the
+   `taste_*` rows of `claude_config` in plain words: small edits that would have made your pick
+   match, never a rewrite, and nothing based on a single odd job. Set `taste_learned_on` to today
+   with the number of mismatches. Report every change in the final table: job, your pick, the
+   owner's status, what you learned. If nothing mismatched, change nothing and say so.
 2. **Freeze a copy** (main sheet, one `update_spreadsheet`): `duplicateSheet` of `job_bulk` with a
    `newSheetId` you choose and the name `archive tmp YYYY-MM-DD`; `copyPaste` of rows 1..last,
    columns A..AD of that copy onto itself with `PASTE_VALUES` (statuses and keyword results become

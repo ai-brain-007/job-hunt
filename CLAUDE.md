@@ -18,7 +18,8 @@ Never show code, ids or tool names unless asked.
 | "Find jobs" / scheduled 3x a day | `runbooks/find_jobs.md` (find + pick) |
 | "Migrate my selected jobs" | `runbooks/migrate.md` (move to job_apply + study + CV + cover letter + proofread) |
 | "Prep me for the [company] interview" | `runbooks/interview_prep.md` |
-| "Run the clean-up" | `runbooks/cleanup.md` |
+| "Run the clean-up" | `runbooks/cleanup.md` (learn from picks that did not match + archive + remove) |
+| "Learn from my choices" | only step 1b of `runbooks/cleanup.md`, nothing archived or removed |
 
 Tabs of the main sheet: `indeed_url`, `pos_kw`, `neg_kw`, `job_bulk`, `job_apply`, `job_train`,
 `claude_config`. The Indeed scraper (Apify) is reached by `scripts/find_jobs.py`; its key is
