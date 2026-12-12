@@ -14,9 +14,7 @@ a. Copy the row without retyping it: `update_spreadsheet` with one `copyPaste`, 
    source = job_bulk row r columns D..W, destination = job_apply row R columns D..W
    (tab numbers `job_bulk_sheet_id` / `job_apply_sheet_id` are in `claude_config`; indexes are
    zero-based, D..W is startColumnIndex 3, endColumnIndex 23).
-a2. Copy the reason the same way: a second `copyPaste`, `PASTE_VALUES`, source = job_bulk row r
-   column AB (`ai_reason`, startColumnIndex 27, endColumnIndex 28), destination = job_apply row R
-   column BV (`ai_reason`, startColumnIndex 73, endColumnIndex 74). Empty for old rows: fine.
+   Do not copy `ai_reason` (job_bulk AB) to `job_apply`: the owner wants it only in the archive.
 b. `update_formulas` on `job_apply!A{R}:B{R}` and `job_apply!E{R}` with `F_ROWID`, `F_KEY`, `F_CAT`
    from `scripts/find_jobs.py`. Then plain values: D{R} = now (ISO), AB{R} = `SELECTED`.
 c. In `job_bulk`, set C{r} to `MIGRATED TO APPLY`.

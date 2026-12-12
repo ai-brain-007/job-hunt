@@ -65,7 +65,7 @@ BG/BH/BI job_tool_1..3 · BJ job_years_of_experience_required · BK job_ultimate
 BL job_reason_of_application · BM (unused) · BN job_responsibility_1 · BO job_responsibility_2 ·
 BP job_quantitative_achievement_1 · BQ job_quantitative_achievement_2 ·
 BR job_qualitative_contribution_1 · BS job_qualitative_contribution_2 · BT job_leadership_impact_1 ·
-BU job_leadership_impact_2 · BV ai_reason (copied from `job_bulk` AB at migration)
+BU job_leadership_impact_2
 
 Status values in `job_bulk`: `SELECTED`, `TBC`, `NOT SELECTED`, `OBSELETE` (the sheet's spelling),
 `MIGRATED TO APPLY`. In `job_apply` the owner uses: `Ready to Apply`, `Applied`, `Didn't Apply`,
