@@ -1,23 +1,37 @@
-# Weekly clean-up of job_bulk
+# Clean-up of job_bulk
 
 Run only when the owner asks ("Run the clean-up") until they say it may run on its own.
-Nothing is deleted before the archive is confirmed.
+Nothing is removed before the archive is confirmed. Tested once end to end.
 
-1. Read `job_bulk!A2:H`. Count rows by status; note the last used row.
-2. **Archive.** With `update_spreadsheet`: `duplicateSheet` of `job_bulk` (new name
-   `archive YYYY-MM-DD`), then one `copyPaste` of the duplicate onto itself with `PASTE_VALUES`
-   (this freezes statuses and keyword results). Copy that duplicate to the log spreadsheet
-   (`log_spreadsheet_id`) with `copy_sheet_to_another_spreadsheet`. Read a few rows of the copy in
-   the log spreadsheet to confirm it is there with statuses. Then `deleteSheet` the duplicate.
-   The archive is a copy of the whole tab, so column AB (`ai_reason`) is archived with each job;
-   check that the copy in the log spreadsheet shows it.
-   If any of this fails: stop, delete nothing in `job_bulk`, report.
-3. **Remove** from `job_bulk` every row that is `NOT SELECTED`, `OBSELETE` or `MIGRATED TO APPLY`,
-   or older than 30 days. **Keep** `SELECTED` and `TBC`. Use `deleteDimension` (ROWS) on runs of
-   consecutive rows, **from the bottom of the tab upwards** so row numbers above stay valid.
-   Never delete row 1. Then `appendDimension` the same number of rows back at the end.
-4. Read `job_bulk!A2:H` again: only kept rows remain, row numbers in column A are consecutive.
-5. **Reset the batch marks.** Set the background of the whole column A of `job_bulk` (below the
-   header) to white: `repeatCell` on column 0 from row index 1, `backgroundColorStyle` red 1,
-   green 1, blue 1, fields `userEnteredFormat.backgroundColorStyle`.
-6. Report: rows archived, rows removed, rows kept, name of the archive tab.
+Ids and names come from `claude_config`: `job_bulk_sheet_id`, `log_spreadsheet_id`, `log_tab_name`.
+
+1. **Count.** Read `job_bulk!C2:C` (statuses only). Note the last used row `last` and which rows are
+   `SELECTED` or `TBC` (those are kept). If the tab is empty: say so and stop.
+2. **Freeze a copy** (main sheet, one `update_spreadsheet`): `duplicateSheet` of `job_bulk` with a
+   `newSheetId` you choose and the name `archive tmp YYYY-MM-DD`; `copyPaste` of rows 1..last,
+   columns A..AD of that copy onto itself with `PASTE_VALUES` (statuses and keyword results become
+   plain values); `deleteDimension` of its rows below `last`. Read a few rows of the copy to check
+   the statuses are there.
+3. **Send it to the log spreadsheet:** `copy_sheet_to_another_spreadsheet` (it returns the new tab's
+   id). In that new tab write the formula `=MAX(FILTER(ROW('<log tab>'!F:F),'<log tab>'!F:F<>""))`
+   into AD1 and read it: that is the last used row `L` of the log tab. Get the log tab's id and
+   row count with `get_spreadsheet`; `appendDimension` if `L + rows` does not fit.
+4. **Append to the log tab** (log spreadsheet): one `copyPaste`, `PASTE_VALUES`, source = the new
+   tab rows 2..last, columns A..AB (so `ai_reason` goes with each job), destination = the log tab
+   from row `L + 1`. Rows that are kept in `job_bulk` (`SELECTED`, `TBC`) are archived too; that
+   is fine. If the log tab's AB1 is empty, write `ai_reason` there.
+5. **Confirm.** Read the first and last appended rows (A:H and Y:AB) in the log tab, and AD1 again
+   (it must now be `L + rows`). If anything is wrong: stop, remove nothing, report.
+6. **Remove** (main sheet). `deleteSheet` the frozen copy. In `job_bulk`, `deleteDimension` (ROWS)
+   every row that is `NOT SELECTED`, `OBSELETE` or `MIGRATED TO APPLY`, in runs of consecutive
+   rows **from the bottom upwards**; never row 1; keep `SELECTED` and `TBC`. `appendDimension`
+   the same number of rows, then `copyPaste` (`PASTE_NORMAL`) one empty row above onto the new
+   rows so they keep the drop-downs and formats.
+7. **Reset the batch marks.** Background of column A of `job_bulk` below the header to white:
+   `repeatCell`, `backgroundColorStyle` red 1, green 1, blue 1, fields
+   `userEnteredFormat.backgroundColorStyle`.
+8. In the log spreadsheet, `deleteSheet` the copied tab.
+9. **Check and report.** Read `job_bulk!A1:H6` and the tab's row count (unchanged). Report: jobs
+   archived, jobs removed, jobs kept, where they are in the log tab.
+
+The scraper's own "seen" list is not touched, so removed jobs are not added again.
