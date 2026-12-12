@@ -17,6 +17,12 @@ a. Copy the row without retyping it: `update_spreadsheet` with one `copyPaste`, 
    Do not copy `ai_reason` (job_bulk AB) to `job_apply`: the owner wants it only in the archive.
 b. `update_formulas` on `job_apply!A{R}:B{R}` and `job_apply!E{R}` with `F_ROWID`, `F_KEY`, `F_CAT`
    from `scripts/find_jobs.py`. Then plain values: D{R} = now (ISO), AB{R} = `SELECTED`.
+b2. Keyword formulas, as every older row has them: read the formulas of the previous job row
+   `job_apply!Y{R-1}:AB{R-1}` (`get_spreadsheet`, `includeGridData`, field
+   `sheets.data.rowData.values.userEnteredValue.formulaValue`) and write the same four formulas,
+   character for character, to `job_apply!Y{R}:AB{R}` with `update_formulas`. They only use
+   `ROW()`, so they need no change. AB (`previous_status`) is one of these formulas: do not type a
+   status into it.
 c. In `job_bulk`, set C{r} to `MIGRATED TO APPLY`.
 d. Now read `job_apply!G{R}:N{R}` (title, company, links, type, salary, description). If the
    description ends with "[...shortened", fetch nothing else: ask the owner to open the job link,
@@ -89,6 +95,13 @@ Years of experience: whole years since `experience_start` in `claude_config`.
 
 Then write to `job_apply` row R: AD `CV UPDATED WITH AI METADATA`, AE
 `COVER LETTER UPDATED WITH AI METADATA`, AF and AG the two document links.
+
+Then fill `ai_prompt_feed` (`job_apply!AO{R}`), used later for interview prep. It is one formula,
+written with `update_formulas`, of this shape (real line breaks inside the quoted text; double any
+`"` found in the CV text):
+`=IF(INDIRECT("B"&ROW())<>"", "- job title: "&INDIRECT("G"&ROW())&" ⏎- company name: "&INDIRECT("H"&ROW())&" ⏎- company website: "&INDIRECT("AV"&ROW())&" ⏎- job description: "&INDIRECT("N"&ROW())&" ⏎- CV: <the finished CV as plain text, one line per paragraph, no markdown marks>⏎⏎- interviewer job position: Line Manager of a <job title>⏎", "")`
+(⏎ = a line break). Take the CV text from the finished CV document, never from memory. Check that
+AO{R} shows no error and starts with `- job title:`.
 
 ## 5. Proofread both documents (typos and grammar only)
 Read each finished document as text. Check:
