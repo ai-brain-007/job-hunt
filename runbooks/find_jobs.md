@@ -23,7 +23,10 @@ new row a status and a one-line reason. Existing rows are never touched.
    status says the owner does not want to work there again (for example
    `Previously - Don't want to work there again`). A plain `Previously` row is **not** blocked.
    Compare without caring about capitals, spaces, `Ltd`/`Group`/`UK` endings, or a brand or
-   division of the same employer; if unsure that it is the same employer, do not block.
+   division of the same employer; use your judgement job by job (the
+   company name, plus what the printed extract says about the employer). If you are still unsure
+   that it is the same employer, do not block, but end the reason with
+   `(check: may be your employer)` so the owner sees it.
    A blocked job is always `NOT SELECTED`. If your pick in step 4 was `SELECTED` or `TBC`, the
    reason becomes, for `Current`: `currently working there - not applying to another job within
    the same company`; for the other case: `worked there before - do not want to work there again`.
