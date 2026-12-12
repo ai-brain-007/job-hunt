@@ -1,0 +1,45 @@
+# Find jobs + pick jobs
+
+Goal: add the Indeed jobs posted in the last day that are **not yet** in `job_bulk`, and give each
+new row a status and a one-line reason. Existing rows are never touched.
+
+## Steps
+
+1. **Keywords.** Read `indeed_url!A1:F60`. Keep rows where `to_be_run` is `YES`. Take the `q=` value
+   of each link, with `+` turned into a space (for example `supply chain`). If a link does not have
+   the standard shape (see `URL_TMPL` in `scripts/find_jobs.py`), pass the whole link with `--url`.
+2. **What is already in the sheet.** Read `job_bulk!F2:F` (ids only). Note the last used row number
+   (`last`; 1 if the tab is empty). Save the ids, one per line, to `/tmp/find_jobs_ids.txt`.
+3. **Fetch.** One run for all keywords:
+   `python3 scripts/find_jobs.py fetch --exclude /tmp/find_jobs_ids.txt --q admin assistant "supply chain" ...`
+   It prints `scraped=`, `new=` and, for each new job: title, company, salary, type, skills, extract.
+   If `new=0`: stop and report "no new jobs".
+   If it fails with 401/403 or "no rule allows host": wait one minute, retry once. If it still
+   fails, stop and report; do not change any setting.
+4. **Pick.** Judge every new job with the `taste_*` rows of `claude_config`: `SELECTED`, `TBC` or
+   `NOT SELECTED`, plus a reason of at most 12 words. Judge from what was printed; open nothing else.
+5. **Shape.** `python3 scripts/find_jobs.py shape --full <ids you marked SELECTED or TBC>`
+   (jobs that are not a match keep only a short extract of their description). It lists the
+   `values_NN.json` files in `/tmp/find_jobs` with their row counts.
+6. **Write, block by block**, starting at row `last + 1`. For each `values_NN.json` (rows r1..r2):
+   `cat` it and send it as-is with `update_values` to `job_bulk!D{r1}:W{r2}` (20 columns; `null`
+   cells are skipped on purpose).
+   Then, for the whole new block (rows first..end), send with `update_formulas`:
+   - `formulas_A_C.json` to `job_bulk!A{first}:C{end}`
+   - `formulas_E.json` to `job_bulk!E{first}:E{end}`
+   - `formulas_Y_AA.json` to `job_bulk!Y{first}:AA{end}`
+   Copy file contents exactly; never retype a formula from memory.
+7. **Check.** Read `job_bulk!A{first}:H{end}`: every row must show a row number, the id, a status,
+   a category, a title and a company. Repair a wrong row before going on.
+8. **Your decision.** Write to `job_bulk!AB{first}:AB{end}`:
+   `SELECTED - reason` / `TBC - reason` / `NOT SELECTED - reason`.
+   Where your decision differs from the status the sheet computed in column C, write your decision
+   into C for that row (plain text). Where it is the same, leave C alone.
+9. **Remember.** `python3 scripts/find_jobs.py commit` (only after the writes worked).
+10. **Report** one small table: new jobs added; how many SELECTED / TBC / NOT SELECTED; titles and
+    companies of the SELECTED and TBC ones; Apify cost of the run. Nothing else.
+
+## Never
+- Never write to a row at or above `last`. Never re-add an id that is in column F.
+- Never change the status or any cell of a job that was already in the sheet.
+- Never read columns N, O or W of `job_bulk`.
