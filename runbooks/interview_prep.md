@@ -4,8 +4,18 @@ Trigger: only when the owner types "Prep me for the [company] interview" in the 
 owner's own "Interview prep (webhook)" task is called with the company name. Never start it on
 your own, from a status in the sheet, or from any task that runs on a timer.
 
-1. Read `job_apply!A2:H` to find the row R (match the company; ask if two rows match). Read
-   `job_apply!G{R}:N{R}` (title, company, links, description), `AF{R}` (CV link) and `AV{R}`
+1. Read `job_apply!A2:H` to find the row R (match the company; ask if two rows match, or, when
+   nobody is there to answer, take the most recent matching row whose status is
+   `Prepare Interview`).
+1b. **Gate: all three must be true, otherwise do nothing.** Read `job_apply!C{R}` and
+   `job_apply!AR{R}:AS{R}`:
+   - status (C) is exactly `Prepare Interview`;
+   - `ai_presentation_folder` (AR) is empty;
+   - `ai_interview_data` (AS) is empty.
+   If one is false, stop: write nothing, create nothing, and report which condition failed (for
+   example "already prepared: the folder and interview data exist"). Never overwrite an
+   existing prep.
+1c. Read `job_apply!G{R}:N{R}` (title, company, links, description), `AF{R}` (CV link) and `AV{R}`
    (company website). Read the CV document as text.
 2. Research the company (web search if you have it; say so if you could not).
 3. Write to `job_apply!AP{R}` one plain-text cell, easy to read, no `**`, no comments about your
@@ -34,8 +44,7 @@ your own, from a status in the sheet, or from any task that runs on a timer.
    c. **Write the new sheet** for this job, from the job row (G:N and AU:BU), the new CV (`AF`)
       and your research. Same structure and same style as the examples:
       - title `{COMPANY} INTERVIEW CRIB SHEET`; a line with job title, date and time, channel; a
-        line with the panel and format. Take these from what the owner gave or from `AS{R}` if it
-        is already filled; where unknown write `[to fill]`, never invent a name, date or link;
+        line with the panel and format. Take these from what the owner or the webhook gave; where unknown write `[to fill]`, never invent a name, date or link;
       - numbered sections like the examples: warm-up questions (intro yourself, why this company,
         why this role, what the company does), then the themes that matter most for this job in
         order of priority, the tools the job description names, ways of working, the role's gaps
@@ -59,7 +68,9 @@ your own, from a status in the sheet, or from any task that runs on a timer.
       bold `#1B2A4A`; prep notes bold italic `#666666`; final reminders italic.
    e. Read the new document back once: no `[to fill]` left except date, time, panel and link,
       no leftover name of the example companies, no `**`.
-6. Write to `AS{R}` (the `STAR:` line holds the link of the document from step 5b):
+6. Write to `AS{R}`, exactly this layout (keep the empty lines; `HOUR DATE MONTH`, `With` and
+   `Meeting:` are filled only if the owner or the webhook gave them, otherwise left as shown for
+   the owner to complete; nothing else is added below):
    ```
    HOUR DATE MONTH with {company}
 
@@ -68,21 +79,21 @@ your own, from a status in the sheet, or from any task that runs on a timer.
    With
    Meeting:
 
-   STAR: {link of the STAR document}
+   STAR: {link of the STAR document from step 5b}
+   FOLDER: {link of the folder from step 5, same as AR}
 
    JD INDEED: {url}
    JD WEBSITE: {externalApplyLink}
    CV: {cv_link}
-   PRESENTATION: {folder link}
+
 
    COMPANY WEBSITE: {job_company_website}
-
-   {the text from AP}
    ```
 7. **Check all four cells.** Read back `job_apply!AP{R}:AS{R}` (only these four columns):
    `ai_activity_value_why_d2d_stars` (AP), `ai_presentation_prompt` (AQ), `ai_presentation_folder`
    (AR) and `ai_interview_data` (AS) must all be filled, AR must be a working folder link, and AS
-   must contain the text of AP and the `STAR:` link, and the STAR document must exist in the folder. If one is empty or wrong, redo that step once. The prep is not
+   must follow the layout of step 6 with working `STAR:` and `FOLDER:` links, and the STAR document
+   must exist in the folder. If one is empty or wrong, redo that step once. The prep is not
    finished while one of the four is missing; if it still fails, say which one and why.
 7b. **Status.** Only when step 7 passed and the STAR document exists: write `Had Interview` in
    `job_apply!C{R}` (the owner asked for this; it marks the prep as done). If anything is missing,
