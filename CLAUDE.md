@@ -21,6 +21,10 @@ Never show code, ids or tool names unless asked.
 | "Run the clean-up" | `runbooks/cleanup.md` (learn from picks that did not match + archive + remove) |
 | "Learn from my choices" | only step 1b of `runbooks/cleanup.md`, nothing archived or removed |
 
+Short commands the owner may type instead (same rules, same manual triggers):
+`step 0` = run the clean-up · `step 1` = find jobs · `step 2` = migrate my selected jobs ·
+`step 5 [company]` = prep me for the [company] interview.
+
 Tabs of the main sheet: `indeed_url`, `pos_kw`, `neg_kw`, `job_bulk`, `job_apply`, `job_train`,
 `claude_config`, `my_company` (employers to skip, see find-jobs step 4b). The Indeed scraper (Apify) is reached by `scripts/find_jobs.py`; its key is
 injected by the environment, there is no key in this repo and none must ever be added.
