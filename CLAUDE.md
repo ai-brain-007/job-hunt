@@ -18,7 +18,7 @@ Never show code, ids or tool names unless asked.
 | "Find jobs" / scheduled 3x a day | `runbooks/find_jobs.md` (find + pick) |
 | "Migrate my selected jobs" | `runbooks/migrate.md` (move to job_apply + study + CV + cover letter + proofread) |
 | "Prep me for the [company] interview" | `runbooks/interview_prep.md` |
-| "Run the clean-up" | `runbooks/cleanup.md` (learn from picks that did not match + archive + remove) |
+| "Run the clean-up" / scheduled every Sunday evening | `runbooks/cleanup.md` (learn from picks that did not match + archive every row + empty job_bulk) |
 | "Learn from my choices" | only step 1b of `runbooks/cleanup.md`, nothing archived or removed |
 
 Short commands the owner may type instead (same rules, same manual triggers):
