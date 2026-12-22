@@ -58,6 +58,12 @@ new row a status and a one-line reason. Existing rows are never touched.
 
 **Stop here.** The owner reviews the picks by hand. Do not migrate anything.
 
+11. **Tidy up.** If you uploaded a temporary spreadsheet to Drive to load the rows, move it to the
+    bin with `trash_file` now, as the very last action, after the report is written. Delete only
+    the file you created in this run (keep its id from the upload). If the delete is refused or
+    waits for an approval nobody gives, leave the file and say so in the next report; never let
+    it hold up steps 1 to 10.
+
 ## Never
 - Never migrate, study a job or make documents in this runbook, even for a test.
 - Never write to a row at or above `last`. Never re-add an id that is in column F.
