@@ -58,11 +58,13 @@ new row a status and a one-line reason. Existing rows are never touched.
 
 **Stop here.** The owner reviews the picks by hand. Do not migrate anything.
 
-11. **Tidy up.** If you uploaded a temporary spreadsheet to Drive to load the rows, move it to the
-    bin with `trash_file` now, as the very last action, after the report is written. Delete only
-    the file you created in this run (keep its id from the upload). If the delete is refused or
-    waits for an approval nobody gives, leave the file and say so in the next report; never let
-    it hold up steps 1 to 10.
+11. **Tidy up: never more than one temporary file.** If you upload a temporary spreadsheet to
+    Drive to load the rows, create it inside the folder `temp_folder_id` from `claude_config`
+    (`parentId`), never in the Drive root. Move it to the bin with `trash_file` as the very last
+    action, after the report is written; delete only the file you created in this run (keep its
+    id from the upload). If the delete is refused or waits for an approval nobody gives, leave the
+    file, say so in the next report, and delete it at the start of the next run before uploading
+    a new one. Never let it hold up steps 1 to 10.
 
 ## Never
 - Never migrate, study a job or make documents in this runbook, even for a test.
