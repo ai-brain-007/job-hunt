@@ -76,6 +76,26 @@ button[disabled]{opacity:.55;cursor:default}
 #msg{color:var(--muted);flex:1;min-width:200px}
 #fallback{display:none;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
 #fallback textarea{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;width:100%;min-height:120px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
+@media (max-width:700px){
+  .wrap{overflow-x:visible}
+  table{min-width:0;display:block}
+  thead{display:none}
+  tbody{display:block}
+  tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px;border-bottom:1px solid var(--line)}
+  tr:last-child{border-bottom:0}
+  td{padding:0;border:0;min-width:0}
+  td.row{grid-column:1 / -1;font-size:12px}
+  td.row::before{content:"Row "}
+  td.title{grid-column:1;align-self:center}
+  td.pick{grid-column:2;align-self:center}
+  td.co{grid-column:1;font-weight:500}
+  td.pay{grid-column:2;text-align:right;color:var(--muted)}
+  td.why{grid-column:1 / -1;min-width:0}
+  tr.s-yes td.row,tr.s-maybe td.row{box-shadow:none}
+  tr.s-yes{box-shadow:inset 4px 0 0 var(--yes)}
+  tr.s-maybe{box-shadow:inset 4px 0 0 var(--maybe)}
+  select{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -87,7 +107,7 @@ button[disabled]{opacity:.55;cursor:default}
   <div class="counts" id="counts"></div>
   <div class="wrap">
     <table>
-      <thead><tr><th>Row</th><th>Job title</th><th>Company</th><th>Pay</th><th>Claude's reason</th><th>Your choice</th></tr></thead>
+      <thead><tr><th>Row</th><th>Job title</th><th>Your choice</th><th>Company</th><th>Pay</th><th>Claude's reason</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -123,13 +143,14 @@ for (const j of D.jobs){
   if (/^https:\/\//.test(j.link)) { const a = el('a', null, j.title); a.href = j.link; a.target = '_blank'; a.rel = 'noopener'; t.appendChild(a); }
   else t.textContent = j.title;
   tr.appendChild(t);
-  tr.appendChild(el('td', null, j.company));
-  tr.appendChild(el('td','pay', j.pay || 'not stated'));
-  tr.appendChild(el('td','why', j.reason));
   const td = el('td'); const sel = el('select'); sel.id = 'st-' + j.id; sel.setAttribute('aria-label', 'Status for ' + j.title);
   for (const s of D.statuses){ const o = el('option', null, s); o.value = s; if (s === j.status) o.selected = true; sel.appendChild(o); }
   sel.addEventListener('change', () => { paint(tr, sel); counts(); });
-  td.appendChild(sel); tr.appendChild(td); body.appendChild(tr); paint(tr, sel);
+  td.className = 'pick'; td.appendChild(sel); tr.appendChild(td);
+  tr.appendChild(el('td','co', j.company));
+  tr.appendChild(el('td','pay', j.pay || 'not stated'));
+  tr.appendChild(el('td','why', j.reason));
+  body.appendChild(tr); paint(tr, sel);
 }
 counts();
 function text(){
