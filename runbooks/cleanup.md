@@ -45,6 +45,7 @@ Ids and names come from `claude_config`: `job_bulk_sheet_id`, `log_spreadsheet_i
 7. **Reset the batch marks** (same request). Background of the whole of column A of `job_bulk`
    below the header to white: `repeatCell`, no end row, `backgroundColorStyle` red 1, green 1,
    blue 1, fields `userEnteredFormat.backgroundColorStyle`.
+7b. Set `review_last_row` in `claude_config` to `1`: the review page starts again from row 2.
 8. In the log spreadsheet, `deleteSheet` the copied tab.
 9. **Check and report.** Read `job_bulk!A1:H6` (only the header row must come back). Report: jobs
    archived, where they are in the log tab, what was learned in step 1b.

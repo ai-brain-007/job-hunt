@@ -7,6 +7,9 @@ Submit sends the choices to Claude as a comment on the page; if that is not avai
 shows the same text to copy into the chat.
 
     python3 scripts/review_page.py --start-row 49 --reasons reasons.json --out DIR
+
+With --jobs FILE it builds the page from rows read back from the sheet instead (every job
+still waiting for review, over several runs).
 """
 import argparse, glob, html, json, os
 
@@ -127,7 +130,7 @@ button[disabled]{opacity:.55;cursor:default}
 const D = JSON.parse(document.getElementById('data').textContent);
 const CLS = {'SELECTED':'yes','TBC':'maybe','NOT SELECTED':'no'};
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
-document.getElementById('sub').textContent = D.jobs.length + ' new jobs from the search of ' + D.batch + ' (UTC).';
+document.getElementById('sub').textContent = D.jobs.length + ' jobs waiting for your review (' + D.batch + ').';
 const body = document.getElementById('rows');
 function paint(tr, sel){ sel.className = CLS[sel.value]; tr.className = 's-' + CLS[sel.value]; }
 function counts(){
@@ -192,29 +195,51 @@ btn.addEventListener('click', async () => {
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--start-row", type=int, required=True)
-    p.add_argument("--reasons", required=True)
+    p.add_argument("--jobs", help="JSON list of jobs read from the sheet: row, id, title, company, "
+                                  "link, pay (the salary cell or its text), status, reason")
+    p.add_argument("--start-row", type=int)
+    p.add_argument("--reasons")
     p.add_argument("--src", default="/tmp/find_jobs")
     p.add_argument("--out", required=True)
     a = p.parse_args()
-    rows = []
-    for f in sorted(glob.glob(os.path.join(a.src, "values_*.json"))):
-        rows += json.load(open(f))
-    reasons = json.load(open(a.reasons))
-    if len(rows) != len(reasons):
-        raise SystemExit(f"{len(rows)} jobs but {len(reasons)} reasons")
     jobs = []
-    for i, (r, why) in enumerate(zip(rows, reasons)):
-        status = next((s for s in ("NOT SELECTED", "SELECTED", "TBC") if why.startswith(s)), None)
-        if not status:
-            raise SystemExit(f"reason {i + 1} does not start with a status")
-        try:
-            pay = (json.loads(r[9]) or {}).get("salaryText", "")
-        except (TypeError, ValueError):
-            pay = ""
-        jobs.append({"row": a.start_row + i, "id": r[2], "title": r[3], "company": r[4], "link": r[5],
-                     "pay": pay, "status": status, "reason": why[len(status):].lstrip(" -")})
-    data = json.dumps({"batch": rows[0][0][:16].replace("T", " "), "statuses": STATUSES, "jobs": jobs},
+    if a.jobs:
+        for j in json.load(open(a.jobs)):
+            if j["status"] not in STATUSES:
+                continue  # already migrated or obsolete: nothing to review
+            pay = j.get("pay") or ""
+            if pay.strip().startswith("{"):
+                try:
+                    pay = (json.loads(pay) or {}).get("salaryText", "")
+                except ValueError:
+                    pay = ""
+            why = j.get("reason") or ""
+            for s in ("NOT SELECTED", "SELECTED", "TBC"):
+                if why.startswith(s):
+                    why = why[len(s):].lstrip(" -")
+                    break
+            jobs.append({"row": j["row"], "id": j["id"], "title": j["title"], "company": j["company"],
+                         "link": j.get("link", ""), "pay": pay, "status": j["status"], "reason": why})
+        label = f"rows {jobs[0]['row']} to {jobs[-1]['row']}"
+    else:
+        rows = []
+        for f in sorted(glob.glob(os.path.join(a.src, "values_*.json"))):
+            rows += json.load(open(f))
+        reasons = json.load(open(a.reasons))
+        if len(rows) != len(reasons):
+            raise SystemExit(f"{len(rows)} jobs but {len(reasons)} reasons")
+        for i, (r, why) in enumerate(zip(rows, reasons)):
+            status = next((s for s in ("NOT SELECTED", "SELECTED", "TBC") if why.startswith(s)), None)
+            if not status:
+                raise SystemExit(f"reason {i + 1} does not start with a status")
+            try:
+                pay = (json.loads(r[9]) or {}).get("salaryText", "")
+            except (TypeError, ValueError):
+                pay = ""
+            jobs.append({"row": a.start_row + i, "id": r[2], "title": r[3], "company": r[4], "link": r[5],
+                         "pay": pay, "status": status, "reason": why[len(status):].lstrip(" -")})
+        label = rows[0][0][:16].replace("T", " ") + " UTC"
+    data = json.dumps({"batch": label, "statuses": STATUSES, "jobs": jobs},
                       ensure_ascii=False).replace("<", "\\u003c")
     os.makedirs(a.out, exist_ok=True)
     out = os.path.join(a.out, "index.html")

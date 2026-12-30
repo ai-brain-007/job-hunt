@@ -56,15 +56,23 @@ new row a status and a one-line reason. Existing rows are never touched.
 10. **Report** one small table: new jobs added; how many SELECTED / TBC / NOT SELECTED; titles and
     companies of the SELECTED and TBC ones; Apify cost of the run. Nothing else.
 
-10b. **Review page** (only when the run added jobs). The owner reviews the new jobs on one page
-    with a status drop-down next to each job title and a Submit button. Write the run's
-    `ai_reason` texts, in row order, to a JSON list in the scratchpad, then
-    `python3 scripts/review_page.py --start-row <first new row> --reasons <that file>
-    --out <scratchpad dir>` and publish the `index.html` over the owner's existing
-    "New jobs to review" artifact (its slug is in your memory notes, never in this repository;
-    read its live version first; if the artifact is gone, create it and declare the `comments`
-    capability). The report in the chat still lists every new job (row, title, company, pay)
-    in one table, and gives the link to the page. Do not ask with choice buttons.
+10b. **Review page** (only when the run added jobs). The owner reviews on one page with a status
+    drop-down next to each job title and a Submit button. The page holds **every job the owner
+    has not reviewed yet**, not only this run's: if they skipped a round, those jobs stay on the
+    page with the new ones, so they can do all batches at once.
+    - Read `review_last_row` from `claude_config` (missing or empty = 1). The jobs to review are
+      the `job_bulk` rows after it, up to the last row.
+    - Read those rows back: `job_bulk!A{first}:M{last}` and `job_bulk!AB{first}:AB{last}`. Write
+      a JSON list in the scratchpad, one object per row: `row`, `id` (F), `title` (G),
+      `company` (H), `link` (I), `pay` (M as it is), `status` (C as it is now, so the owner's own
+      changes show), `reason` (AB).
+    - `python3 scripts/review_page.py --jobs <that file> --out <scratchpad dir>` and publish the
+      `index.html` over the owner's existing "New jobs to review" artifact (its slug is in your
+      memory notes, never in this repository; read its live version first; if the artifact is
+      gone, create it and declare the `comments` capability).
+    - The report in the chat lists this run's new jobs (row, title, company, pay) in one table,
+      gives the link to the page and says how many jobs are waiting there in total. Do not ask
+      with choice buttons.
 
 **Stop here.** Do not migrate anything until the owner submits the page.
 
@@ -73,8 +81,9 @@ same text pasted in the chat): each line is `row id STATUS`. For each line, chec
 `job_bulk!B{row}` holds that id and that the status is `NOT SELECTED`, `SELECTED` or `TBC`; skip
 and report any line that fails. Leave rows that are already `MIGRATED TO APPLY` alone. Write the
 status to `job_bulk!C{row}` where it differs. The submit is the owner's request to migrate: then
-run `runbooks/migrate.md` for the rows that are `SELECTED`. If none is, say so and stop. Answer
-the comment in one line and give the full report in the chat.
+set `review_last_row` in `claude_config` to the highest row submitted, and run
+`runbooks/migrate.md` for the rows that are `SELECTED`. If none is, say so and stop. Answer the
+comment in one line and give the full report in the chat.
 
 11. **Tidy up: never more than one temporary file.** If you upload a temporary spreadsheet to
     Drive to load the rows, create it inside the folder `temp_folder_id` from `claude_config`
