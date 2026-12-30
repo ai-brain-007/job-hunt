@@ -23,7 +23,9 @@ Never show code, ids or tool names unless asked.
 
 Short commands the owner may type instead (same rules, same manual triggers):
 `step 0` = run the clean-up · `step 1` = find jobs · `step 2` = migrate my selected jobs ·
-`step 5 [company]` = prep me for the [company] interview.
+`step 5 [company]` = prep me for the [company] interview ·
+`title [job_apply row] [new title]` = change only the job title under WORK EXPERIENCE in that
+row's CV (`runbooks/migrate.md`, step 5b).
 
 Tabs of the main sheet: `indeed_url`, `pos_kw`, `neg_kw`, `job_bulk`, `job_apply`, `job_train`,
 `claude_config`, `my_company` (employers to skip, see find-jobs step 4b). The Indeed scraper (Apify) is reached by `scripts/find_jobs.py`; its key is

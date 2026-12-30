@@ -114,6 +114,31 @@ place. **Do not rephrase, shorten, improve or reorder anything, and do not touch
 own wording**, even where it sounds odd; list such oddities for the owner instead.
 Read the document once more to confirm it is clean.
 
+## 5b. Job title under WORK EXPERIENCE (the owner chooses, per job)
+The CV shows the job title twice: in the summary sentence ("Result-driven {title} with ...") and
+as the heading under WORK EXPERIENCE. The owner often wants a different title in the heading only.
+
+**Ask after the documents are proofread**, with choice buttons (`AskUserQuestion`), one question
+per migrated job: "Row R, {company}: which job title under WORK EXPERIENCE?" Options: the
+advert's title first ("keep"), then `job_title_2` (AU) and, if the owner used a custom title on a
+recent similar job, that one. The owner can type their own with "Other". If the run was not
+started by the owner in the chat, do not ask: keep the advert's title and say so.
+
+**The short command** `title [row] [new title]` does the same at any time for `job_apply` row R
+(CV link in AF).
+
+**To change it** (heading only, never the summary or the cover letter):
+1. In the CV, one `update_doc` with three `replaceAllText` (`matchCase: true`), in this order:
+   `Result-driven {current heading title}` -> `Result-driven @@KEEP_TITLE@@`; then
+   `{current heading title}` -> `{new title}`; then `@@KEEP_TITLE@@` -> `{current heading
+   title}`. Each must change exactly 1 place; if not, stop and report. When the heading was
+   already changed once, the first and third steps are not needed: replace the old heading text
+   directly and check it changed 1 place.
+2. In `job_apply!AO{R}` (`ai_prompt_feed`), rewrite the formula so the line right after
+   `WORK EXPERIENCE` is the new title. Leave the summary line and the last line
+   ("interviewer job position: ...") as they are.
+3. Tell the owner in one line what the heading now says.
+
 ## 6. Finish
 Set `job_apply!C{R}` to `Ready to Apply`. Report one table: job, company, CV link, cover letter
 link, anything marked `NOT FOUND`, anything odd you saw in the template wording.
