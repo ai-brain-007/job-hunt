@@ -56,22 +56,25 @@ new row a status and a one-line reason. Existing rows are never touched.
 10. **Report** one small table: new jobs added; how many SELECTED / TBC / NOT SELECTED; titles and
     companies of the SELECTED and TBC ones; Apify cost of the run. Nothing else.
 
-10b. **Review in the chat** (only when the run added jobs). The report lists every new job (row,
-    title, company, pay) in one table. Write the whole report first. Then, as the very last
-    action of the run, ask the owner with choice buttons (`AskUserQuestion`): one question per
-    new job, **every** new job, four per card, card after card in row order, with the options
-    `SELECTED`, `TBC` and `NOT SELECTED` and the current status first. Each question names the
-    row, title, company, pay and your one-line reason.
+10b. **Review page** (only when the run added jobs). The owner reviews the new jobs on one page
+    with a status drop-down next to each job title and a Submit button. Write the run's
+    `ai_reason` texts, in row order, to a JSON list in the scratchpad, then
+    `python3 scripts/review_page.py --start-row <first new row> --reasons <that file>
+    --out <scratchpad dir>` and publish the `index.html` over the owner's existing
+    "New jobs to review" artifact (its slug is in your memory notes, never in this repository;
+    read its live version first; if the artifact is gone, create it and declare the `comments`
+    capability). The report in the chat still lists every new job (row, title, company, pay)
+    in one table, and gives the link to the page. Do not ask with choice buttons.
 
-**Stop here.** Do not migrate anything until the owner answers.
+**Stop here.** Do not migrate anything until the owner submits the page.
 
-**When the owner answers the buttons:** for each answer, check that `job_bulk!B{row}` still holds
-that job, and write the chosen status to `job_bulk!C{row}` where it differs. The answers are the
-owner's request to migrate: then run `runbooks/migrate.md` for the rows that are `SELECTED`. If
-none is `SELECTED`, say so and stop.
-
-`scripts/review_page.py` builds the same review as a page with real drop-downs and a Submit
-button. Use it only if the owner asks for the page again.
+**When the owner submits the page** (a comment on that artifact starting `JOB REVIEW`, or the
+same text pasted in the chat): each line is `row id STATUS`. For each line, check that
+`job_bulk!B{row}` holds that id and that the status is `NOT SELECTED`, `SELECTED` or `TBC`; skip
+and report any line that fails. Leave rows that are already `MIGRATED TO APPLY` alone. Write the
+status to `job_bulk!C{row}` where it differs. The submit is the owner's request to migrate: then
+run `runbooks/migrate.md` for the rows that are `SELECTED`. If none is, say so and stop. Answer
+the comment in one line and give the full report in the chat.
 
 11. **Tidy up: never more than one temporary file.** If you upload a temporary spreadsheet to
     Drive to load the rows, create it inside the folder `temp_folder_id` from `claude_config`
