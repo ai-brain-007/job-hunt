@@ -56,7 +56,22 @@ new row a status and a one-line reason. Existing rows are never touched.
 10. **Report** one small table: new jobs added; how many SELECTED / TBC / NOT SELECTED; titles and
     companies of the SELECTED and TBC ones; Apify cost of the run. Nothing else.
 
-**Stop here.** The owner reviews the picks by hand. Do not migrate anything.
+10b. **Review page** (only when the run added jobs). The owner reviews the new jobs on one page
+    with a status drop-down per job. Write the run's `ai_reason` texts, in row order, to a JSON
+    list in the scratchpad, then `python3 scripts/review_page.py --start-row <first new row>
+    --reasons <that file> --out <scratchpad dir>` and publish the `index.html` over the owner's
+    existing "New jobs to review" artifact (its slug is in your memory notes, never in this
+    repository; if there is none, create it and declare the `comments` capability). Put the link
+    in the report, and list every new job (row, title, company, pay) in the report table.
+
+**Stop here.** The owner reviews the picks. Do not migrate anything until they submit.
+
+**When the owner submits the review page** (a comment on that artifact starting `JOB REVIEW`, or
+the same text pasted in the chat): each line is `row id STATUS`. For each line, check that
+`job_bulk!B{row}` holds that id and that the status is `NOT SELECTED`, `SELECTED` or `TBC`; skip
+and report any line that fails. Write the status to `job_bulk!C{row}` where it differs. This
+submit is the owner's request to migrate: then run `runbooks/migrate.md` for the rows that are
+`SELECTED`. Answer the comment in one line and give the full report in the chat.
 
 11. **Tidy up: never more than one temporary file.** If you upload a temporary spreadsheet to
     Drive to load the rows, create it inside the folder `temp_folder_id` from `claude_config`

@@ -37,6 +37,8 @@ injected by the environment, there is no key in this repo and none must ever be 
    (migrate) or named (interview prep). The owner reviews the picks by hand first.
    One exception: interview prep may also start from the owner's own "Interview prep (webhook)"
    task, which only runs when the owner calls it with a company name.
+   Submitting the "New jobs to review" page (see `runbooks/find_jobs.md`, step 10b) counts as the
+   owner asking to migrate: update the statuses they chose, then migrate the `SELECTED` rows.
 
 1. **Never change a row that already exists in `job_bulk`** when adding jobs: no status change, no
    overwrite. Find-jobs only appends jobs that are not in the sheet yet.
